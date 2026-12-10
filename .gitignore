@@ -2,4 +2,4 @@
 __pycache__/
 .idea/
 response.json
-.env
+config/.env
