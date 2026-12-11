@@ -11,7 +11,9 @@ def main():
         password=dbpassword
     ) as conn:
         with conn.cursor() as cursor:
-            cursor.execute("""SELECT * FROM users;""")
+            i = 1
+            cursor.execute("""SELECT * FROM users
+            WHERE id = %s;""", (i,))
             print(cursor.fetchall())
 
 
