@@ -3,17 +3,17 @@ import psycopg
 
 
 def main():
-    conn = psycopg.connect(
+    with psycopg.connect(
         host="localhost",
         port=5432,
         dbname="sql_practice",
         user="app_user",
         password=dbpassword
-    )
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM users;")
-    print(cursor.fetchall())
-    conn.close()
+    ) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""SELECT * FROM users;""")
+            print(cursor.fetchall())
+
 
 if __name__ == "__main__":
     main()
