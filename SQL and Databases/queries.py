@@ -13,7 +13,7 @@ def main():
         with conn.cursor() as cursor:
             min_age = 15
             cursor.execute("""SELECT * FROM users
-            WHERE age > %s;""", (min_age))
+            WHERE age > %s;""", (min_age,))
             print(cursor.fetchall())
 
 
