@@ -11,9 +11,9 @@ def main():
         password=dbpassword
     ) as conn:
         with conn.cursor() as cursor:
-            i = 1
+            min_age = 15
             cursor.execute("""SELECT * FROM users
-            WHERE id = %s;""", (i,))
+            WHERE age > %s;""", (min_age))
             print(cursor.fetchall())
 
 
