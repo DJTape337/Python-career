@@ -8,13 +8,17 @@ def main():
         port=5432,
         dbname="sql_practice",
         user="app_user",
-        password=dbpassword
-    ) as conn:
+        password=dbpassword) as conn:
         with conn.cursor() as cursor:
-            min_age = 15
-            cursor.execute("""SELECT * FROM users
-            WHERE age > %s;""", (min_age,))
-            print(cursor.fetchall())
+            name = "Alice"
+            name2 = "Bob"
+            cursor.execute("""UPDATE accounts
+            SET balance = balance - 3000
+            WHERE owner = %s;""", (name,))
+
+            cursor.execute("""UPDATE accounts
+            SET balance = balance + 3000
+            WHERE owner = %s;""", (name2,))
 
 
 if __name__ == "__main__":
