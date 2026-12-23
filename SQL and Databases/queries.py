@@ -1,38 +1,37 @@
 from config import dbpassword
 import psycopg
 from psycopg.errors import DeadlockDetected
+from decimal import Decimal
 
 
-def transfer_money(sender: str, recipient: str, amount: float):
-    with psycopg.connect(
-            host="localhost",
-            port=5432,
-            dbname="sql_practice",
-            user="app_user",
-            password=dbpassword) as conn:
-        with conn.cursor() as cursor:
-            sucess = False
-            for _ in range(3):
-                try:
-                    cursor.execute("""UPDATE accounts
+def transfer_money(sender: str, recipient: str, amount: Decimal):
+    success = False
+    for _ in range(3):
+        with psycopg.connect(
+                host="localhost",
+                port=5432,
+                dbname="sql_practice",
+                user="app_user",
+                password=dbpassword) as conn:
+
+            try:
+                with conn.cursor() as cursor:
+                    cursor.execute("""UPDATE concurrency_test
                     SET balance = balance - %s
-                    WHERE owner = %s
-                    RETURNING *;""", (amount, sender))
+                    WHERE owner = %s;""", (amount, sender))
                     if cursor.rowcount != 1:
-                        cursor.rollback()
+                        conn.rollback()
                         break
-                    cursor.execute("""UPDATE accounts
+                    cursor.execute("""UPDATE concurrency_test
                     SET balance = balance + %s
-                    WHERE owner = %s
-                    RETURNING *;""", (amount, recipient))
+                    WHERE owner = %s""", (amount, recipient))
                     if cursor.rowcount != 1:
-                        cursor.rollback()
+                        conn.rollback()
                         break
-                    sucess = True
-                    break
-                except DeadlockDetected:
-                    continue
-            return sucess
+            except DeadlockDetected:
+                continue
+            success = True
+    return success
 
 
 def main():
