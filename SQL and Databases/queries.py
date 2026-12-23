@@ -2,11 +2,14 @@ from config import dbpassword
 import psycopg
 from psycopg.errors import DeadlockDetected
 from decimal import Decimal
+from time import sleep
 
 
 def transfer_money(sender: str, recipient: str, amount: Decimal):
     success = False
-    for _ in range(3):
+    for i in range(3):
+        if i > 0:
+            sleep(0.5)
         with psycopg.connect(
                 host="localhost",
                 port=5432,
@@ -31,11 +34,12 @@ def transfer_money(sender: str, recipient: str, amount: Decimal):
             except DeadlockDetected:
                 continue
             success = True
+            break
     return success
 
 
 def main():
-    transfer_money("Alice", "Bob", 1000)
+    transfer_money("Alice", "Bob", Decimal(1000))
 
 
 if __name__ == "__main__":
